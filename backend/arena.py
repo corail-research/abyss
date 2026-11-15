@@ -625,7 +625,7 @@ def launch_arena(base_dir):
     os.chdir(base_dir)
 
     # Create arena playground
-    os.mkdir("./playground", exist_ok=True)
+    os.makedirs("./playground", exist_ok=True)
     os.chdir("./playground")
 
     redis_conn = new_redis_client(Config.REDIS_URL)

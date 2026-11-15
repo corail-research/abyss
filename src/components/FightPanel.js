@@ -25,7 +25,7 @@ import ErrorMessage from './ErrorMessage';
 
 import { getFightCollection, patchFightItem, deleteFightItem, getCountFights } from '../api/fights/fights.ts';
 import { getAgentCollection } from '../api/agents/agents.ts';
-import { CustomStatsInfos } from '../config.js';
+import { useGame } from '../context/GameContext';
 import { FightStatus, useColors } from '../constants/constants.js';
 import { useLocalized } from '../constants/languages.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -41,6 +41,8 @@ const FightPanel = ({ selected }) => {
     const [inputPage, setInputPage] = useState('');
     const { t } = useTranslation('fightPanel');
     const localize = useLocalized();
+    const { game } = useGame();
+    const customStats = game?.stats ?? [];
 
     const toast = useToast();
     const colors = useColors();
@@ -214,7 +216,7 @@ const FightPanel = ({ selected }) => {
                         <Th>{t('colWinner')}</Th>
                         <Th width="80px" fontSize="sm">{t('colScoreAgent1')}</Th>
                         <Th width="80px" fontSize="sm">{t('colScoreAgent2')}</Th>
-                        {CustomStatsInfos.map((info) => (
+                        {customStats.map((info) => (
                             <Fragment key={info.key}>
                                 <Th key={info.key + '1'} width="70px" fontSize="xs">{localize(info.title)} {t('colAgent1')}</Th>
                                 <Th key={info.key + '2'} width="70px" fontSize="xs">{localize(info.title)} {t('colAgent2')}</Th>
@@ -245,7 +247,7 @@ const FightPanel = ({ selected }) => {
                     </Tr>
 
                     {/* Mobile version - Fourth row and going: Custom stats */}
-                    {CustomStatsInfos.map((info) => (
+                    {customStats.map((info) => (
                         <Fragment key={info.key}>
                             <Tr display={{ base: "table-row", md: "none", lg: "none" }}>
                                 <Th fontSize="2xs" width="33.33%" p={1}>{localize(info.title)} 1</Th>
@@ -268,7 +270,7 @@ const FightPanel = ({ selected }) => {
                     <Tr display={{ base: "none", md: "table-row", lg: "none" }}>
                         <Th fontSize="xs">{t('colScore1')}</Th>
                         <Th fontSize="xs">{t('colScore2')}</Th>
-                        {CustomStatsInfos.map((info) => (
+                        {customStats.map((info) => (
                             <Fragment key={info.key}>
                                 <Th key={info.key + '1'} fontSize="xs">{localize(info.title)} 1</Th>
                                 <Th key={info.key + '2'} fontSize="xs">{localize(info.title)} 2</Th>
@@ -400,7 +402,7 @@ const FightPanel = ({ selected }) => {
                                             fight.score_player2
                                         )}
                                     </Td>
-                                    {CustomStatsInfos.map((info) => (
+                                    {customStats.map((info) => (
                                         <React.Fragment key={info.key}>
                                             <Td width="70px">
                                                 {isEditing ? (
@@ -680,7 +682,7 @@ const FightPanel = ({ selected }) => {
 
 
                                 {/* Mobile version - Fourth row and going: CustomStats */}
-                                {CustomStatsInfos.map((info) => (
+                                {customStats.map((info) => (
                                     <Tr
                                         key={`${fight.id}-${info.key}`}
                                         display={{ base: "table-row", md: "none", lg: "none" }}
@@ -896,7 +898,7 @@ const FightPanel = ({ selected }) => {
                                             fight.score_player2
                                         )}
                                     </Td>
-                                    {CustomStatsInfos.map((info) => (
+                                    {customStats.map((info) => (
                                         <React.Fragment key={info.key}>
                                             <Td fontSize="sm">
                                                 {isEditing ? (

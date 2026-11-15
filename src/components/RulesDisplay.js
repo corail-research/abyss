@@ -2,7 +2,7 @@ import React from 'react';
 import { Heading, Box, Image, Flex, Text, Button, VStack } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 
-import { Game } from '../config';
+import { useGame } from '../context/GameContext';
 import { useColors } from '../constants/constants.js';
 import { useLocalized } from '../constants/languages.js';
 
@@ -10,12 +10,14 @@ const RulesDisplay = () => {
     const colors = useColors();
     const { t } = useTranslation('rulesDisplay');
     const localize = useLocalized();
+    const { game, assetUrl } = useGame();
 
-    const description = localize(Game.description) || '';
-    const rulesfile = localize(Game.rulesfile) || '';
-    const rulesPages = localize(Game.rulesPages) || [];
+    const description = localize(game?.description) || '';
+    const download = localize(game?.rules?.download) || '';
+    const pages = localize(game?.rules?.pages) || [];
+    const copyright = localize(game?.copyright) || '';
 
-    if (Object.keys(Game).length === 0) {
+    if (!game) {
         return (
             <Heading
                 as="h1"
@@ -33,7 +35,7 @@ const RulesDisplay = () => {
     return (
         <>
             <Heading as="h1" size="xl" textAlign="center" mt={5} mb={5} color={colors.cyanTextColor}>
-                {t('gameRulesTitle', { gameName: Game.name })}
+                {t('gameRulesTitle', { gameName: localize(game.name) })}
             </Heading>
             <Heading as="h2" size="lg" textAlign="center" mt={5} mb={5} color={colors.pinkTextColor}>
                 {description}
@@ -41,7 +43,7 @@ const RulesDisplay = () => {
 
             <VStack spacing={5}>
                 <Flex justifyContent="center" alignItems="center" flexWrap="wrap" gap={5}>
-                    {rulesPages.map((page, index) => (
+                    {pages.map((page, index) => (
                         <Box
                             key={index}
                             maxW="900px"
@@ -56,7 +58,7 @@ const RulesDisplay = () => {
                             minW="250px"
                         >
                             <Image
-                                src={page}
+                                src={assetUrl(page)}
                                 alt={t('pageAltText', { pageNumber: index + 1 })}
                                 borderRadius="md"
                                 objectFit="cover"
@@ -65,27 +67,37 @@ const RulesDisplay = () => {
                         </Box>
                     ))}
                 </Flex>
-                <Button
-                    as={'a'}
-                    rounded={'full'}
-                    px={6}
-                    bg={colors.blueButton}
-                    color={'white'}
-                    _hover={{ bg: colors.blueButtonHover }}
-                    cursor={'pointer'}
-                    width={{ base: '100%', md: 'auto' }}
-                    maxWidth={{ base: '300px', md: 'none' }}
-                    href={rulesfile}
-                    target="_blank"
-                >
-                    {t('downloadButton')}
-                </Button>
-                <Text textAlign="center" mt={5} mb={5} color='gray.500'>
-                    {t('sourceLabel')}{' '}
-                    <Text as="a" href={localize(Game.copyright)} color='teal.500' target="_blank" rel="noreferrer">
-                        {localize(Game.copyright)}
+                {download && (
+                    <Button
+                        as={'a'}
+                        rounded={'full'}
+                        px={6}
+                        bg={colors.blueButton}
+                        color={'white'}
+                        _hover={{ bg: colors.blueButtonHover }}
+                        cursor={'pointer'}
+                        width={{ base: '100%', md: 'auto' }}
+                        maxWidth={{ base: '300px', md: 'none' }}
+                        href={assetUrl(download)}
+                        target="_blank"
+                    >
+                        {t('downloadButton')}
+                    </Button>
+                )}
+                {copyright && (
+                    <Text textAlign="center" mt={5} mb={5} color='gray.500'>
+                        {t('sourceLabel')}{' '}
+                        <Text
+                            as="a"
+                            href={copyright}
+                            color='teal.500'
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            {copyright}
+                        </Text>
                     </Text>
-                </Text>
+                )}
             </VStack>
         </>
     );

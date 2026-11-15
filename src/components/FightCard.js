@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 import LoadingDots from './LoadingDots.js';
 
-import { CustomStatsInfos } from '../config';
+import { useGame } from '../context/GameContext';
 import { FightStatus } from '../constants/constants';
 import { useColors } from '../constants/constants';
 import { useLocalized } from '../constants/languages.js';
@@ -27,7 +27,8 @@ const parseDate = (dateInput) => {
 };
 
 // subcomponent for player info
-const PlayerBlock = ({ player, status, score, opponentScore, borderColor, isMyAgent, isMobile }) => {
+const PlayerBlock = (
+    { player, status, score, opponentScore, borderColor, isMyAgent, isMobile }) => {
     // Compute styles based on status & scores
     const { t } = useTranslation('fightCard');
 
@@ -134,6 +135,8 @@ const FightCard = memo(({ fightData, status, myAgents }) => {
     const colors = useColors();
     const { t, i18n } = useTranslation('fightCard');
     const localize = useLocalized();
+    const { game } = useGame();
+    const customStats = game?.stats ?? [];
 
     const [elapsed, setElapsed] = useState('');
     const [remaining, setRemaining] = useState('');
@@ -242,7 +245,7 @@ const FightCard = memo(({ fightData, status, myAgents }) => {
             <Text fontSize="sm" color={textColor}>
                 {t('statPointsConceded')} <span style={{ fontWeight: 'bold' }}>{player.n_points_conceded ?? '-'}</span>
             </Text>
-            {CustomStatsInfos.map((stat) => (
+            {customStats.map((stat) => (
                 <Text key={stat.key} fontSize="sm" color={textColor}>
                     {localize(stat.title)}:{' '}
                     <span style={{ fontWeight: 'bold' }}>

@@ -187,7 +187,7 @@ def launch_verifier(base_dir):
     os.chdir(base_dir)
 
     # Create arena playground
-    os.mkdir("./verifyground", exist_ok=True)
+    os.makedirs("./verifyground", exist_ok=True)
     os.chdir("./verifyground")
 
     redis_conn = new_redis_client(Config.REDIS_URL)

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
     Box,
     Heading,
@@ -24,21 +24,22 @@ import ErrorMessage from './ErrorMessage.js';
 import Loading from './Loading.js';
 
 import { getGroupPalmares } from '../api/groups/groups.ts';
-import { PalmaresInfo, useColors } from '../constants/constants.js';
+import { useGame } from '../context/GameContext';
+import { buildPalmaresInfo, useColors } from '../constants/constants.js';
 import { useLocalized } from '../constants/languages.js';
 
 const IS_FREEZE = import.meta.env.VITE_FREEZE === '1';
 const MAX_STALE_TIME = 5 * 60 * 1000;
 const rankColors = ['gold', 'silver', '#cd7f32'];
 
-const fetchPalmares = async () => {
+const fetchPalmares = async (palmaresInfo) => {
     const response = IS_FREEZE
         ? await (await fetch("/api/groups/palmares.json")).json()
         : await getGroupPalmares();
 
     const groups = response.map((group) => {
         const groupData = { name: group.name };
-        PalmaresInfo.forEach((info) => {
+        palmaresInfo.forEach((info) => {
             groupData[info.dbKeyBest] = info.custom_stats
                 ? group.custom_stats?.[info.dbKeyBest] ?? 0
                 : group[info.dbKeyBest] ?? 0;
@@ -49,7 +50,7 @@ const fetchPalmares = async () => {
         return groupData;
     });
 
-    const palmares = PalmaresInfo.map((info) => {
+    const palmares = palmaresInfo.map((info) => {
         const bestGroups = [...groups].sort((a, b) => {
             const aVal = a[info.dbKeyBest] ?? 0;
             const bVal = b[info.dbKeyBest] ?? 0;
@@ -87,9 +88,15 @@ const Palmares = () => {
     const colors = useColors();
     const { t } = useTranslation('palmares');
     const localize = useLocalized();
+    const { game } = useGame();
+
+    const palmaresInfo = useMemo(
+        () => buildPalmaresInfo(game?.stats),
+        [game],
+    );
 
     const renderCategory = (
-        { icon, title, groups, dbKey, iconComponent, type },
+        { icon, custom_icon, title, groups, dbKey, iconComponent, type },
         index,
         array,
         bgColor,
@@ -108,7 +115,9 @@ const Palmares = () => {
         >
             <Center flexDirection="column" textAlign="center">
                 <Image
-                    src={`/${type === "best" ? 'succeed' : 'fail'}/${icon}`}
+                    src={custom_icon
+                        ? icon
+                        : `/${type === 'best' ? 'succeed' : 'fail'}/${icon}`}
                     width={20}
                     mb={4}
                     alt={t('iconAlt', { title })}
@@ -142,8 +151,11 @@ const Palmares = () => {
         isLoading,
         error
     } = useQuery({
-        queryKey: ['palmares'],
-        queryFn: fetchPalmares,
+        queryKey: [
+            'palmares',
+            palmaresInfo.map((info) => info.dbKeyBest).join(',')
+        ],
+        queryFn: () => fetchPalmares(palmaresInfo),
         staleTime: MAX_STALE_TIME,
         refetchOnWindowFocus: true,
         retry: 2,

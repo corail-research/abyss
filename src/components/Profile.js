@@ -16,26 +16,28 @@ import BannerSelectionModal from './BannerSelectionModal';
 import { getGroupItem, getGroupMinStats } from '../api/groups/groups.ts';
 import { getAgentGroup } from '../api/agents/agents.ts';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useGame } from '../context/GameContext';
 import {
     LeagueLogos,
     FightStatus,
-    StatsInfos,
     LeagueDisplayNames,
     useColors,
     banners,
+    buildStatsInfos
 } from '../constants/constants.js';
 import { useLocalized } from '../constants/languages.js'
 
 const MAX_STALE_TIME = 5 * 60 * 1000;
 
-const fetchGroupItem = async (groupId) => {
+const fetchGroupItem = async (groupId, statsInfos) => {
     const response = await getGroupItem(
         groupId,
         { include_stats: true },
         {
             headers: {
                 'X-Fields': 'id,name,elo,league_history,custom_stats' +
-                    StatsInfos.reduce((acc, item) => acc + ',' + item.value_key, ''),
+                    statsInfos.reduce(
+                        (acc, item) => acc + ',' + item.value_key, ''),
             },
         }
     );
@@ -73,6 +75,11 @@ const Profile = () => {
     const { t } = useTranslation('profile');
     const localize = useLocalized();
     const colors = useColors();
+    const { game } = useGame();
+    const statsInfos = useMemo(
+        () => buildStatsInfos(game?.stats),
+        [game],
+    );
 
     const boxBgColor = useColorModeValue('white', 'gray.800');
     const headingColor = useColorModeValue('teal.500', 'teal.300');
@@ -94,8 +101,13 @@ const Profile = () => {
         isLoading: groupLoading,
         error: groupError,
     } = useQuery({
-        queryKey: ['group', authState.student?.group_id],
-        queryFn: () => fetchGroupItem(authState.student.group_id),
+        queryKey: [
+            'group',
+            authState.student?.group_id,
+            statsInfos.map((stat) => stat.value_key).join(','),
+        ],
+        queryFn: () => fetchGroupItem(
+            authState.student.group_id, statsInfos),
         enabled: !!authState.student?.group_id,
         staleTime: MAX_STALE_TIME,
         refetchOnWindowFocus: true,
@@ -193,7 +205,7 @@ const Profile = () => {
                 t('loadError')} />
     );
 
-    const statValues = StatsInfos.map((stat) => ({
+    const statValues = statsInfos.map((stat) => ({
         ...stat,
         title: localize(stat.title),
         value: stat.custom_stat

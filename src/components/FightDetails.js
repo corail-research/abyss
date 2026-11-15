@@ -3,11 +3,11 @@ import { useLocation } from 'react-router-dom';
 import { Box, Text } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 
-import { Game } from '../config';
 import Loading from './Loading';
 
+import { useGame } from '../context/GameContext';
+
 const FREEZE = import.meta.env.VITE_FREEZE;
-const API_BASE_URL = import.meta.env.VITE_ABYSS_API_URL;
 
 const FightDetails = () => {
     const location = useLocation();
@@ -16,18 +16,25 @@ const FightDetails = () => {
     const { t } = useTranslation('fightDetails');
     const [iframeLoaded, setIframeLoaded] = useState(false);
 
+    const { game, assetUrl, apiBaseUrl } = useGame();
+
+    const baseUrl = game?.gui?.entry
+        ? assetUrl(game.gui.entry)
+        : null;
+
+
     const url = useMemo(() => {
-        if (!id) return null;
-        const baseUrl = Game.frontURL;
+        if (!id || !baseUrl) return null;
+
         const params = new URLSearchParams({
             fightId: id,
             freeze: FREEZE,
-            apiBaseUrl: API_BASE_URL,
+            apiBaseUrl,
         });
 
         return `${baseUrl}?${params.toString()}`;
 
-    }, [id]);
+    }, [id, baseUrl, apiBaseUrl]);
 
     if (!id) {
         return <Box p={5}>{t('invalidId')}</Box>;

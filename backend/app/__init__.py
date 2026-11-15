@@ -30,6 +30,7 @@ CACHEABLE_GET = re.compile(
     r")$"
 )
 
+
 def create_app(freeze=False, freeze_dest=None):
     app = Flask(__name__)
 
@@ -85,9 +86,15 @@ def create_app(freeze=False, freeze_dest=None):
 
     @app.after_request
     def handle_options(response):
-        app.logger.info(f'User {request.remote_addr} requested {request.method} {request.url} - Response: {response.status_code}')
-        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type, X-Requested-With, X-CSRF-TOKEN, X-Fields"
+        app.logger.info(
+                f"User {request.remote_addr} "
+                f"requested {request.method} {request.url} - "
+                f"Response: {response.status_code}")
+        response.headers["Access-Control-Allow-Methods"] = (
+                "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+        response.headers["Access-Control-Allow-Headers"] = (
+                "Authorization, Content-Type, "
+                "X-Requested-With, X-CSRF-TOKEN, X-Fields")
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Credentials"] = "true"
         return response

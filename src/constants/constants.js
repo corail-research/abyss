@@ -1,4 +1,3 @@
-import { CustomStatsInfos } from "../config";
 import { useColorModeValue } from "@chakra-ui/react";
 
 export const LeagueLogos = {
@@ -154,34 +153,6 @@ export const PalmaresInfo = [
     }
 ];
 
-CustomStatsInfos.forEach((info) => {
-    if (info.in_palmares) {
-        const enTitle = info.title?.en ?? info.title;
-        const frTitle = info.title?.fr ?? info.title;
-        const enFewTitle = `Fewest ${enTitle}`;
-        const enMostTitle = `Most ${enTitle}`;
-        const frFewTitle = `Le moins de ${frTitle}`;
-        const frMostTitle = `Le plus de ${frTitle}`;
-        PalmaresInfo.push({
-            icon: info.palmares_image,
-            titleBest: {
-                en: info.to_maximize ? enMostTitle : enFewTitle,
-                fr: info.to_maximize ? frMostTitle : frFewTitle,
-            },
-            titleWorst: {
-                en: info.to_maximize ? enFewTitle : enMostTitle,
-                fr: info.to_maximize ? frFewTitle : frMostTitle,
-            },
-            dbKeyBest: info.key,
-            dbKeyWorst: info.key,
-            valueLabel: info.description,
-            orderBest: info.to_maximize ? 'desc' : 'asc',
-            orderWorst: info.to_maximize ? 'asc' : 'desc',
-            custom_stats: true,
-        });
-    }
-});
-
 export const StatsInfos = [
     {
         key: 'elo',
@@ -205,13 +176,43 @@ export const StatsInfos = [
     },
 ];
 
-CustomStatsInfos.forEach((info) => {
-    if (info.in_palmares) {
-        StatsInfos.push({
-            'key': info.key,
-            'title': info.title,
-            'value_key': info.key,
-            'custom_stat': true
-        });
-    }
-});
+export const buildPalmaresInfo = (customStats = []) => [
+    ...PalmaresInfo,
+    ...customStats
+        .filter((stat) => stat.in_palmares)
+        .map((stat) => {
+            const enTitle = stat.title?.en ?? stat.title;
+            const frTitle = stat.title?.fr ?? stat.title;
+
+            return {
+                icon: stat.palmares_image,
+                custom_icon: true, // icon is already a URL
+                titleBest: {
+                    en: stat.to_maximize ? `Most ${enTitle}` : `Fewest ${enTitle}`,
+                    fr: stat.to_maximize ? `Le plus de ${frTitle}` : `Le moins de ${frTitle}`,
+                },
+                titleWorst: {
+                    en: stat.to_maximize ? `Fewest ${enTitle}` : `Most ${enTitle}`,
+                    fr: stat.to_maximize ? `Le moins de ${frTitle}` : `Le plus de ${frTitle}`,
+                },
+                dbKeyBest: stat.key,
+                dbKeyWorst: stat.key,
+                valueLabel: stat.description,
+                orderBest: stat.to_maximize ? 'desc' : 'asc',
+                orderWorst: stat.to_maximize ? 'asc' : 'desc',
+                custom_stats: true,
+            };
+        }),
+];
+
+export const buildStatsInfos = (customStats = []) => [
+    ...StatsInfos,
+    ...customStats
+        .filter((stat) => stat.in_palmares)
+        .map((stat) => ({
+            key: stat.key,
+            title: stat.title,
+            value_key: stat.key,
+            custom_stat: true,
+        })),
+];

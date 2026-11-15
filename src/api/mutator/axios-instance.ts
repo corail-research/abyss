@@ -1,22 +1,37 @@
 import Axios, { AxiosRequestConfig } from 'axios';
 
-export const AXIOS_INSTANCE = Axios.create({ withCredentials: true }); // use your own URL here or environment variable
+export const AXIOS_INSTANCE = Axios.create({
+    withCredentials: true,
+});
 
-// add a second `options` argument here if you want to pass extra options to each generated query
+// Orval's generated client uses a fetch-style mutator contract:
+//   axios_instance(url, { method, headers, body, signal })
+type MutatorOptions = Omit<
+    AxiosRequestConfig,
+    'url' | 'data' | 'headers'
+> & {
+    body?: unknown;
+    // Generated helpers produce Record<string, string | readonly string[]>.
+    headers?: any;
+};
+
 export const axios_instance = <T>(
-    config: AxiosRequestConfig,
-    options?: AxiosRequestConfig,
+    url: string,
+    options?: MutatorOptions,
 ): Promise<T> => {
     const source = Axios.CancelToken.source();
+    const { body, ...config } = options ?? {};
+
     const promise = AXIOS_INSTANCE({
+        url,
+        data: body,          // Orval writes POST/PATCH payloads in body
         ...config,
-        ...options,
         cancelToken: source.token,
     }).then(({ data }) => data);
 
-   // @ts-ignore
+    // @ts-ignore
     promise.cancel = () => {
         source.cancel('Query was cancelled');
     };
     return promise;
- };
+};

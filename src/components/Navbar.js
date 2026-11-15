@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
     Box,
     Flex,
@@ -27,13 +27,13 @@ import LanguageSelector from './LanguageSelector';
 import { useAuth } from '../context/AuthContext';
 import { useModal } from '../context/ModalContext';
 import SuccessPopup from './SuccessPopup';
-import { useState } from 'react';
 import { useColors } from '../constants/constants.js';
-import { Game } from '../config.js';
+import { useGame } from '../context/GameContext';
+import { useLocalized } from '../constants/languages.js';
 
 const IS_FREEZE = import.meta.env.VITE_FREEZE === '1';
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
     {
         label: 'navLeaderboard',
         options: {},
@@ -51,13 +51,24 @@ const NAV_ITEMS = [
     },
 ];
 
-if (Game.rulesfile) {
-    NAV_ITEMS.unshift({
-        label: 'navRules',
-        options: { gameName: Game.name ?? 'Game' },
-        href: '/rules'
-    });
-}
+const useNavItems = () => {
+    const { game } = useGame();
+    const localize = useLocalized();
+
+    return useMemo(() => {
+        const items = [...BASE_NAV_ITEMS];
+
+        if (game?.rules) {
+            items.unshift({
+                label: 'navRules',
+                options: { gameName: localize(game.name) || 'Game' },
+                href: '/rules',
+            });
+        }
+
+        return items;
+    }, [game, localize]);
+};
 
 export default function WithSubnavigation() {
     const { t } = useTranslation('navbar');
@@ -224,10 +235,11 @@ export default function WithSubnavigation() {
 const DesktopNav = () => {
     const colors = useColors(); // Use the custom hook here
     const { t } = useTranslation('navbar');
+    const navItems = useNavItems();
 
     return (
         <Stack direction={'row'} spacing={3}>
-            {NAV_ITEMS.map((navItem, index) => (
+            {navItems.map((navItem, index) => (
                 <React.Fragment key={navItem.label}>
                     <Link
                         p={2}
@@ -246,7 +258,7 @@ const DesktopNav = () => {
                     >
                         {t(navItem.label, navItem.options)}
                     </Link>
-                    {index < NAV_ITEMS.length - 1 &&
+                    {index < navItems.length - 1 &&
                         <Divider
                             orientation="vertical"
                             h='30px'
@@ -265,11 +277,12 @@ const MobileNav = ({ onLogout }) => {
     const { authState, isAdmin } = useAuth();
     const { openLoginModal } = useModal();
     const { t } = useTranslation('navbar');
+    const navItems = useNavItems();
 
     return (
         <VStack spacing={4} p={4} align="stretch">
             {/* Navigation Items */}
-            {NAV_ITEMS.map((navItem) => (
+            {navItems.map((navItem) => (
                 <Link
                     key={navItem.label}
                     href={navItem.href ?? '#'}
